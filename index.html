@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B6B4B">
+<title>Mon tableau de bord</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#EEEFEA;--card:#FFFFFF;--ink:#171815;--soft:#5D5E5A;--line:#DADBD6;--accent:#0B6B4B;--accent-soft:#D7EDE3;--warn:#A4441C;--warn-soft:#F6E3D8;--track:#DCDDD8}
+@media (prefers-color-scheme:dark){:root{--bg:#1B1C19;--card:#262823;--ink:#F3F4F0;--soft:#B3B4AF;--line:#3A3C36;--accent:#8FE0BC;--accent-soft:#24392F;--warn:#F2A07A;--warn-soft:#3D2A20;--track:#3A3C36}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 20px 10px;display:flex;align-items:center;gap:12px}
+header h1{font-size:20px;margin:0;flex:1}
+.icon-btn{border:0;background:var(--card);color:var(--ink);width:40px;height:40px;border-radius:50%;font-size:18px;display:grid;place-items:center}
+main{padding:4px 16px calc(96px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:12px}
+.label{color:var(--soft);font-size:14px}
+.hero{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px;margin:2px 0}
+.sub{color:var(--soft);font-size:14px}
+.trio{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.trio .card{margin:0}
+.big{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:99px;background:var(--track);overflow:hidden;margin-top:12px}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px}
+h2{font-size:16px;margin:20px 4px 10px}
+.cat{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:10px 0}
+.cat .bar{grid-column:1/3;margin:0;height:6px}
+.num{font-variant-numeric:tabular-nums;font-weight:600}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .t span{color:var(--soft);font-size:13px}
+.chips{display:flex;gap:8px;margin:4px 0 12px;overflow-x:auto}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 16px;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.mail{display:block;text-decoration:none;color:inherit;background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.mail .top{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--soft);margin-bottom:4px}
+.mail .top .de{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mail b{display:block;font-weight:600;margin-bottom:2px}
+.mail p{margin:0;color:var(--soft);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tag{font-size:12px;font-weight:600;border-radius:99px;padding:2px 8px;background:var(--accent-soft);color:var(--accent)}
+.tag.Sécurité,.tag.Argent{background:var(--warn-soft);color:var(--warn)}
+.tag.acc{background:transparent;border:1px solid var(--line);color:var(--soft)}
+label.f{display:block;margin:12px 0 4px;font-size:14px;color:var(--soft)}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.btn{border:0;border-radius:99px;padding:12px 20px;font:inherit;font-weight:600;background:var(--accent);color:var(--bg);width:100%;margin-top:14px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--warn);border:1px solid var(--warn)}
+.small-btn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:6px 12px;font-size:13px}
+.empty{color:var(--soft);text-align:center;padding:32px 12px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;background:none;color:var(--soft);font:inherit;font-size:12px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button .ic{font-size:20px;line-height:24px;border-radius:99px;padding:0 18px}
+nav button.on{color:var(--ink);font-weight:600}
+nav button.on .ic{background:var(--accent-soft)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+dialog{border:0;border-radius:24px;padding:20px;background:var(--card);color:var(--ink);width:min(92vw,420px)}
+dialog::backdrop{background:#0007}
+.badge{min-width:18px;height:18px;border-radius:9px;background:var(--warn);color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center;padding:0 5px;position:absolute;margin:-4px 0 0 18px}
+</style>
+</head>
+<body>
+<header><h1 id="titre">Budget</h1><button class="icon-btn" id="btn-refresh" aria-label="Actualiser">↻</button></header>
+
+<main>
+  <!-- BUDGET -->
+  <section class="view on" id="v-budget">
+    <div class="card">
+      <div class="label" id="b-label">Reste du mois</div>
+      <div class="hero" id="b-hero">—</div>
+      <div class="sub" id="b-sub"></div>
+      <div class="bar"><i id="b-bar" style="width:0"></i></div>
+    </div>
+    <div class="trio">
+      <div class="card"><div class="label">Charges fixes</div><div class="big" id="b-charges">—</div></div>
+      <div class="card"><div class="label">Après épargne</div><div class="big" id="b-epargne">—</div></div>
+    </div>
+    <h2>Par catégorie</h2>
+    <div class="card" id="b-cats"></div>
+    <h2 style="display:flex;align-items:center">Mes charges<span style="flex:1"></span><button class="small-btn" id="btn-add">+ Ajouter</button></h2>
+    <div class="card" id="b-list"></div>
+  </section>
+
+  <!-- MAILS -->
+  <section class="view" id="v-mails">
+    <div class="chips" id="m-chips"></div>
+    <div id="m-list"></div>
+    <div class="sub" id="m-maj" style="text-align:center;margin-top:8px"></div>
+  </section>
+
+  <!-- RÉGLAGES -->
+  <section class="view" id="v-reglages">
+    <div class="card">
+      <b>Mon budget</b>
+      <label class="f" for="r-revenu">Revenu net par mois (€)</label>
+      <input id="r-revenu" type="number" inputmode="decimal" min="0" step="1">
+      <label class="f" for="r-objectif">Objectif d'épargne par mois (€)</label>
+      <input id="r-objectif" type="number" inputmode="decimal" min="0" step="1">
+      <button class="btn" id="btn-reglages">Enregistrer</button>
+    </div>
+    <div class="card">
+      <b>Connexion au Google Sheet</b>
+      <label class="f" for="r-url">Adresse de l'API (Apps Script)</label>
+      <input id="r-url" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+      <label class="f" for="r-cle">Clé secrète</label>
+      <input id="r-cle" type="text" autocomplete="off" autocapitalize="off">
+      <button class="btn ghost" id="btn-connexion">Tester et enregistrer</button>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-v="budget"><span class="ic">€</span>Budget</button>
+  <button data-v="mails"><span class="ic">✉</span><span id="nav-badge"></span>Mails</button>
+  <button data-v="reglages"><span class="ic">⚙</span>Réglages</button>
+</nav>
+
+<dialog id="dlg">
+  <form method="dialog" id="dlg-form">
+    <b id="dlg-titre">Ajouter une charge</b>
+    <label class="f" for="d-poste">Poste</label><input id="d-poste" required maxlength="80">
+    <label class="f" for="d-cat">Catégorie</label>
+    <input id="d-cat" list="cats" maxlength="40" required>
+    <datalist id="cats"></datalist>
+    <label class="f" for="d-montant">Montant par mois (€)</label><input id="d-montant" type="number" inputmode="decimal" step="0.01" min="0" required>
+    <button class="btn" id="d-ok" value="ok">Enregistrer</button>
+    <button class="btn danger" id="d-suppr" value="suppr" type="button">Supprimer</button>
+    <button class="btn ghost" value="annuler" formnovalidate>Annuler</button>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const eur = (v, d = 0) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: d, maximumFractionDigits: d }).format(v || 0);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get: (k, f) => { try { const v = localStorage.getItem(k); return v === null ? f : JSON.parse(v); } catch { return f; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+let conf = store.get('conf', { url: '', cle: '' });
+let data = store.get('data', null);
+let filtre = 'Tous', editIndex = -1;
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
+
+/* ---------- API ---------- */
+async function api(corps) {
+  if (!conf.url || !conf.cle) throw new Error('Renseigne l\'adresse et la clé dans Réglages');
+  const r = corps
+    ? await fetch(conf.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...corps, cle: conf.cle }) })
+    : await fetch(conf.url + (conf.url.includes('?') ? '&' : '?') + 'cle=' + encodeURIComponent(conf.cle), { cache: 'no-store' });
+  if (!r.ok) throw new Error('Erreur ' + r.status);
+  const j = await r.json();
+  if (j.erreur) throw new Error(j.erreur);
+  return j;
+}
+async function charger(silencieux) {
+  $('btn-refresh').style.opacity = .4;
+  try { data = await api(); store.set('data', data); rendre(); if (!silencieux) toast('À jour'); }
+  catch (e) { if (!silencieux || !data) toast(e.message); }
+  finally { $('btn-refresh').style.opacity = 1; }
+}
+async function enregistrer(corps, ok) {
+  try { data = await api(corps); store.set('data', data); rendre(); toast(ok); }
+  catch (e) { toast('Non enregistré : ' + e.message); }
+}
+
+/* ---------- Rendu ---------- */
+function rendre() {
+  const d = data || { charges: [], revenu: 0, objectif: 0, mails: [], maj: {} };
+  const total = d.charges.reduce((s, c) => s + (Number(c.montant) || 0), 0);
+  const reste = d.revenu - total, apres = reste - d.objectif;
+  if (d.revenu > 0) {
+    $('b-label').textContent = 'Reste du mois';
+    $('b-hero').textContent = eur(reste);
+    $('b-hero').style.color = reste < 0 ? 'var(--warn)' : '';
+    $('b-sub').textContent = 'Tes charges prennent ' + Math.round(total / d.revenu * 100) + ' % de ton revenu (' + eur(d.revenu) + ')';
+    $('b-bar').style.width = Math.min(100, total / d.revenu * 100) + '%';
+  } else {
+    $('b-label').textContent = 'Charges du mois';
+    $('b-hero').textContent = eur(total);
+    $('b-hero').style.color = '';
+    $('b-sub').textContent = 'Saisis ton revenu dans Réglages pour voir ce qui te reste';
+    $('b-bar').style.width = '100%';
+  }
+  $('b-charges').textContent = eur(total);
+  $('b-epargne').textContent = d.revenu > 0 ? eur(apres) : '—';
+  $('b-epargne').style.color = d.revenu > 0 && apres < 0 ? 'var(--warn)' : '';
+
+  const cats = {};
+  d.charges.forEach(c => cats[c.categorie || 'Autre'] = (cats[c.categorie || 'Autre'] || 0) + (Number(c.montant) || 0));
+  const triees = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+  $('b-cats').innerHTML = triees.length ? triees.map(([n, v]) =>
+    `<div class="cat"><span>${esc(n)}</span><span class="num">${eur(v)}</span><div class="bar"><i style="width:${total ? v / total * 100 : 0}%"></i></div></div>`).join('')
+    : '<div class="empty">Aucune charge</div>';
+  $('cats').innerHTML = triees.map(([n]) => `<option value="${esc(n)}">`).join('');
+
+  $('b-list').innerHTML = d.charges.length ? d.charges.map((c, i) => ({ c, i })).sort((a, b) => b.c.montant - a.c.montant).map(({ c, i }) =>
+    `<div class="row" data-i="${i}" role="button" tabindex="0"><div class="t"><b>${esc(c.poste)}</b><span>${esc(c.categorie)}</span></div><span class="num">${eur(c.montant, 2)}</span></div>`).join('')
+    : '<div class="empty">Ajoute ta première charge</div>';
+
+  const comptes = ['Tous', 'Perso', 'Pro'];
+  $('m-chips').innerHTML = comptes.map(c => {
+    const n = c === 'Tous' ? d.mails.length : d.mails.filter(m => m.compte === c).length;
+    return `<button class="chip ${c === filtre ? 'on' : ''}" data-c="${c}">${c} · ${n}</button>`;
+  }).join('');
+  const liste = d.mails.filter(m => filtre === 'Tous' || m.compte === filtre);
+  $('m-list').innerHTML = liste.length ? liste.map(m => {
+    const lien = /^https:\/\/mail\.google\.com\//.test(m.lien) ? m.lien : '#';
+    const quand = new Date(m.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+    return `<a class="mail" href="${esc(lien)}" target="_blank" rel="noopener"><div class="top"><span class="tag ${esc(m.type)}">${esc(m.type)}</span><span class="tag acc">${esc(m.compte)}</span><span class="de">${esc(m.de)}</span><span>${quand}</span></div><b>${esc(m.sujet)}</b><p>${esc(m.apercu)}</p></a>`;
+  }).join('') : '<div class="empty">Aucun mail à traiter</div>';
+  const maj = Object.entries(d.maj || {}).map(([c, t]) => c + ' : ' + new Date(t).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' }));
+  $('m-maj').textContent = maj.length ? 'Mis à jour — ' + maj.join(' · ') : '';
+  const urgents = d.mails.filter(m => m.type === 'Sécurité' || m.type === 'Argent').length;
+  $('nav-badge').innerHTML = urgents ? `<span class="badge">${urgents}</span>` : '';
+
+  $('r-revenu').value = d.revenu || '';
+  $('r-objectif').value = d.objectif || '';
+  $('r-url').value = conf.url; $('r-cle').value = conf.cle;
+}
+
+/* ---------- Navigation ---------- */
+const TITRES = { budget: 'Budget', mails: 'Mails', reglages: 'Réglages' };
+function aller(v) {
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('titre').textContent = TITRES[v]; scrollTo(0, 0);
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => aller(b.dataset.v));
+$('m-chips').onclick = e => { const b = e.target.closest('.chip'); if (b) { filtre = b.dataset.c; rendre(); } };
+$('btn-refresh').onclick = () => charger(false);
+
+/* ---------- Charges : ajouter / modifier / supprimer ---------- */
+function ouvrir(i) {
+  editIndex = i; const c = i >= 0 ? data.charges[i] : { poste: '', categorie: '', montant: '' };
+  $('dlg-titre').textContent = i >= 0 ? 'Modifier la charge' : 'Ajouter une charge';
+  $('d-poste').value = c.poste; $('d-cat').value = c.categorie; $('d-montant').value = c.montant;
+  $('d-suppr').style.display = i >= 0 ? '' : 'none'; $('d-suppr').textContent = 'Supprimer'; $('d-suppr').dataset.arme = '';
+  $('dlg').showModal();
+}
+$('btn-add').onclick = () => { if (!data) return toast('Connecte d\'abord le Google Sheet dans Réglages'); ouvrir(-1); };
+$('b-list').onclick = e => { const r = e.target.closest('.row'); if (r) ouvrir(Number(r.dataset.i)); };
+$('dlg').addEventListener('close', () => {
+  if ($('dlg').returnValue !== 'ok') return;
+  const c = { poste: $('d-poste').value.trim(), categorie: $('d-cat').value.trim() || 'Autre', montant: Number($('d-montant').value) || 0 };
+  const charges = data.charges.slice();
+  if (editIndex >= 0) charges[editIndex] = c; else charges.push(c);
+  enregistrer({ action: 'charges', charges }, 'Charge enregistrée');
+});
+$('d-suppr').onclick = () => {
+  const b = $('d-suppr');
+  if (!b.dataset.arme) { b.dataset.arme = '1'; b.textContent = 'Confirmer la suppression'; return; }
+  const charges = data.charges.filter((_, i) => i !== editIndex);
+  $('dlg').close('annuler');
+  enregistrer({ action: 'charges', charges }, 'Charge supprimée');
+};
+
+/* ---------- Réglages ---------- */
+$('btn-reglages').onclick = () => enregistrer({ action: 'reglages', revenu: Number($('r-revenu').value) || 0, objectif: Number($('r-objectif').value) || 0 }, 'Budget enregistré');
+$('btn-connexion').onclick = async () => {
+  conf = { url: $('r-url').value.trim(), cle: $('r-cle').value.trim() };
+  store.set('conf', conf);
+  await charger(false);
+  if (data) aller('budget');
+};
+
+/* ---------- Démarrage ---------- */
+rendre();
+if (!conf.url) aller('reglages'); else charger(true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && conf.url) charger(true); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
