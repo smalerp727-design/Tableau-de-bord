@@ -1,5 +1,5 @@
 // Appli disponible hors connexion + vérification des nouveaux événements en arrière-plan (quand Android le permet)
-const CACHE = 'tdb-v2';
+const CACHE = 'tdb-v3';
 const FICHIERS = ['./', 'index.html', 'recettes.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
