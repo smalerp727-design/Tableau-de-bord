@@ -1,17 +1,39 @@
 {
+  "id": "./",
   "name": "Mon tableau de bord",
-  "short_name": "Mon budget",
-  "description": "Mon budget et mes mails importants",
+  "short_name": "Mon tableau",
+  "description": "Mon agenda, mon budget, mes repas et mes mails importants au même endroit",
   "lang": "fr",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#EEEFEA",
-  "theme_color": "#0B6B4B",
+  "orientation": "any",
+  "background_color": "#F4F5F2",
+  "theme_color": "#0E8A5F",
+  "categories": [
+    "productivity",
+    "finance",
+    "lifestyle"
+  ],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
