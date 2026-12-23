@@ -702,7 +702,7 @@ function rendreMails() {
 $('m-list').onclick = e => {
   const a = e.target.closest('.mail'); if (!a) return;
   const m = (data?.mails || [])[+a.dataset.i];
-  if (!m || !m.id || !peutCompte(m.compte)) return; // sinon : ouverture dans Gmail
+  if (!m) return;
   e.preventDefault(); lireMail(m);
 };
 const linkify = t => esc(t).replace(/https?:\/\/[^\s<>"']+/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u.length > 60 ? u.slice(0, 57) + '…' : u}</a>`);
@@ -712,6 +712,11 @@ async function lireMail(m) {
   dlg.innerHTML = `<div class="rd-head"><button class="round" id="rd-fermer" aria-label="Fermer">←</button><h2>${esc(m.sujet)}</h2>${lien ? `<a class="btn sm line" href="${esc(lien)}" target="_blank" rel="noopener">Gmail</a>` : ''}</div><div class="rd-body" id="rd-body"><div class="empty">Chargement du mail…</div></div>`;
   $('rd-fermer').onclick = () => dlg.close();
   dlg.showModal();
+  if (!m.id || !peutCompte(m.compte)) {
+    $('rd-body').innerHTML = `<div class="msg"><div class="mh"><b>${esc(m.de)}</b><span>${new Date(m.date).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span></div><div class="corps">${linkify(m.apercu)}…</div></div>
+      <div class="empty">${m.compte === 'Pro' ? 'Pour lire les mails pro en entier ici, déploie aussi le script du compte pro en Application Web et colle son adresse dans Réglages.' : 'Recolle le script v3 pour lire ce mail en entier ici.'}</div>` + (lien ? `<div style="text-align:center"><a class="btn" href="${esc(lien)}" target="_blank" rel="noopener">Ouvrir dans Gmail</a></div>` : '');
+    return;
+  }
   try {
     const { fil } = await api({ action: 'fil', id: m.id }, m.compte);
     const n = fil.messages.length;
